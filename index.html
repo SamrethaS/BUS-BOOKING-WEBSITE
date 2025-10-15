@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ZapBus Booking</title>
+  <style>
+    :root {
+      --primary: #2e86de;
+      --accent: #00b894;
+      --danger: #d63031;
+      --light: #f1f2f6;
+      --dark: #2d3436;
+      --white: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--light);
+    }
+
+    /* Login */
+    .login-container {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      width: 300px;
+    }
+
+    .login-box h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 10px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .login-box button:hover {
+      background: #1b4f72;
+    }
+
+    /* Dashboard */
+    nav {
+      background-color: var(--primary);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+    }
+
+    nav h1 {
+      font-size: 22px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    nav ul li {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    nav ul li:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .section h2 {
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      margin-top: 20px;
+      background-color: var(--primary);
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seat {
+      display: inline-block;
+      width: 60px;
+      margin: 5px;
+      padding: 10px;
+      background-color: #ecf0f1;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .seat.selected {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .seat.booked {
+      background-color: var(--danger);
+      color: white;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      nav ul {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="login-container">
+    <div class="login-box">
+      <h2>ZapBus Login</h2>
+      <input type="text" id="username" placeholder="Username" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- Dashboard Page -->
+  <div id="dashboardPage" class="hidden">
+    <nav>
+      <h1>🚌 ZapBus</h1>
+      <ul>
+        <li onclick="showSection('home')">Home</li>
+        <li onclick="showSection('settings')">Settings</li>
+        <li onclick="logout()">Logout</li>
+      </ul>
+    </nav>
+
+    <div class="container">
+      <!-- Home Section -->
+      <div id="homeSection" class="section">
+        <h2>Book Your Seat</h2>
+        <div class="form-group">
+          <label>Travel Date</label>
+          <input type="date" id="travelDate" />
+        </div>
+        <div class="form-group">
+          <label>Select Bus</label>
+          <select id="busSelect">
+            <option value="">-- Select --</option>
+            <option value="Express A">Express A</option>
+            <option value="FastLine">FastLine</option>
+            <option value="Metro Travel">Metro Travel</option>
+          </select>
+        </div>
+        <div id="seatGrid" style="margin-top: 20px;"></div>
+        <button onclick="confirmBooking()">Confirm Booking</button>
+      </div>
+
+      <!-- Settings Section -->
+      <div id="settingsSection" class="section hidden">
+        <h2>Settings</h2>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label>Preferred Bus Type</label>
+          <select>
+            <option>Sleeper</option>
+            <option>AC</option>
+            <option>Non-AC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notifications</label>
+          <select>
+            <option>Email</option>
+            <option>SMS</option>
+            <option>Push Notifications</option>
+          </select>
+        </div>
+        <button>Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initial check
+    window.onload = function () {
+      if (localStorage.getItem("zapbus_loggedin") === "true") {
+        showDashboard();
+      } else {
+        showLogin();
+      }
+    };
+
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      if (user && pass) {
+        localStorage.setItem("zapbus_loggedin", "true");
+        showDashboard();
+      } else {
+        alert("Please enter both username and password.");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("zapbus_loggedin");
+      showLogin();
+    }
+
+    function showLogin() {
+      document.getElementById("loginPage").classList.remove("hidden");
+      document.getElementById("dashboardPage").classList.add("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("dashboardPage").classList.remove("hidden");
+      showSection("home");
+    }
+
+    function showSection(section) {
+      document.getElementById("homeSection").classList.add("hidden");
+      document.getElementById("settingsSection").classList.add("hidden");
+      document.getElementById(section + "Section").classList.remove("hidden");
+    }
+
+    function createSeats() {
+      const seatGrid = document.getElementById("seatGrid");
+      seatGrid.innerHTML = "";
+      for (let i = 1; i <= 20; i++) {
+        const seat = document.createElement("div");
+        seat.className = "seat";
+        seat.textContent = "Seat " + i;
+
+        if (i % 6 === 0) seat.classList.add("booked");
+
+        seat.addEventListener("click", () => {
+          if (!seat.classList.contains("booked")) {
+            seat.classList.toggle("selected");
+          }
+        });
+
+        seatGrid.appendChild(seat);
+      }
+    }
+
+    document.getElementById("busSelect").addEventListener("change", () => {
+      if (document.getElementById("busSelect").value !== "") {
+        createSeats();
+      } else {
+        document.getElementById("seatGrid").innerHTML = "";
+      }
+    });
+
+    function confirmBooking() {
+      const selectedSeats = [...document.querySelectorAll(".seat.selected")].map(seat => seat.textContent);
+      if (selectedSeats.length === 0) {
+        alert("Please select at least one seat.");
+        return;
+      }
+      alert("You booked: " + selectedSeats.join(", "));
+    }
+  </script>
+
+</body>
+</html>
